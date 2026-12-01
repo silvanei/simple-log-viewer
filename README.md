@@ -99,3 +99,7 @@ The application is built using:
 ## License
 
 This project is licensed under the MIT License.
+
+
+## Testando a assinatura do GIT com GPG
+OK

@@ -2,6 +2,7 @@
   "name": "s3/simple-log-viewer",
   "version": "1.4.4",
   "description": "Simple log viewer for development environment",
+  "license": "MIT",
   "authors": [
     {
       "name": "Silvanei Soares Santos",

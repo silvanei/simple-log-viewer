@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Patch CVE-2026-119193 (phpunit) and CVE-2026-135803 (symfony/filesystem)** — `phpunit/phpunit` 13.4.3 → 13.4.8 (medium: local code execution by other users via the shared temporary directory used by PHPT/coverage) and `symfony/filesystem` 8.1.9 → 8.2.0 (path escape)
+- `composer audit` reports 0 advisories after the patches
+
+### Changed
+- **Update Composer dependencies (dev toolchain)** — `phpstan/phpstan` 2.3.1 → 2.3.7, `infection/infection` 0.35.8 → 0.35.15, `phpunit/php-code-coverage` 14.4.1 → 14.5.2, `nikic/php-parser` 5.9 → 5.10, `nyholm/psr7` 1.8.2 → 1.8.3, `symfony/console`, `symfony/finder` and `symfony/string` 8.1.x → 8.2.0, `symfony/polyfill-*` 1.43.0 → 1.43.3/1.44.0, plus transitive packages (`laravel/serializable-closure` v2.1.0 → v2.2.0, `fidry/cpu-core-counter` 1.4.1 → 1.5.0, `justinrainbow/json-schema` 6.13.1 → 6.16.0, among others); `composer outdated` returns empty afterward
+- **Bump Docker base image to `dunglas/frankenphp:1.14.0-php8.5.13-alpine` in all 3 stages** (development, builder, production)
+  - PHP 8.5.12 → 8.5.13, FrankenPHP 1.13.2 → 1.14.0, Caddy 2.11.7 → 2.11.9
+  - Composer 2.10.3 → 2.11.3; `composer.lock` regenerated via `composer update --lock`
+  - `composer.json` and `README.md` now require PHP 8.5.13+
+- **Declare `license: MIT` in `composer.json`**
+- **Update `phpunit.xml` XML Schema** from XSD 11.2 to 13.4
+
+### Test
+- `CI=true make check`: 291 tests / 1018 assertions, PHPStan at max level with 0 errors, PHPCS PSR-12 clean
+- `CI=true make infection`: 206 mutations, 195 killed, 10 undetected; 100% mutation code coverage, MSI 95% (identical to the 1.4.4 baseline)
+- `composer audit`: no security vulnerability advisories
+- Runtime smoke test: the dev image boots and sends `X-Powered-By: PHP/8.5.13`; Mercure accepts `?match=logs` without returning HTTP 400; SSE validated in the browser — `POST /api/logs` returns 201 and the new line is rendered in 22 ms; the production image (`-target production`) builds and runs as `www-data`, with no Caddy/FrankenPHP configuration errors
+- The SSE endpoint still emits the `Received new log` signal and the client still reloads `/search` via htmx — pre-existing behavior, not changed by this update
+
 ## [1.4.4] - 2026-10-22
 
 ### Fixed

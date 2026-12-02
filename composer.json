@@ -24,7 +24,7 @@
     }
   },
   "require": {
-    "php": ">=8.5.12",
+    "php": ">=8.5.13",
     "ext-pdo": "*",
     "psr/http-message": "^2.0",
     "psr/http-server-handler": "^1.0",

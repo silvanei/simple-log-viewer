@@ -1,12 +1,12 @@
 # Development stage
-FROM dunglas/frankenphp:1.13.2-php8.5.12-alpine AS development
+FROM dunglas/frankenphp:1.14.0-php8.5.13-alpine AS development
 
 ENV TZ="America/Sao_Paulo"
 
 WORKDIR /app
 
 # Install composer
-COPY --from=composer:2.10.3 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.11.3 /usr/bin/composer /usr/local/bin/composer
 
 # Install xdebug for coverage and infection
 RUN apk add --no-cache $PHPIZE_DEPS linux-headers \
@@ -42,12 +42,12 @@ EXPOSE 8080 443 443/udp
 CMD ["frankenphp", "run", "--config", "/app/Caddyfile.dev"]
 
 # Production builder stage
-FROM dunglas/frankenphp:1.13.2-php8.5.12-alpine AS builder
+FROM dunglas/frankenphp:1.14.0-php8.5.13-alpine AS builder
 
 WORKDIR /build
 
 # Install composer
-COPY --from=composer:2.10.3 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.11.3 /usr/bin/composer /usr/local/bin/composer
 
 # Install dependencies
 COPY composer.json composer.lock /build/
@@ -61,7 +61,7 @@ COPY . /build
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload --no-scripts --no-dev --optimize
 
 # Production stage
-FROM dunglas/frankenphp:1.13.2-php8.5.12-alpine AS production
+FROM dunglas/frankenphp:1.14.0-php8.5.13-alpine AS production
 
 ENV TZ="America/Sao_Paulo"
 

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.5] - 2026-12-02
+
 ### Security
 - **Patch CVE-2026-119193 (phpunit) and CVE-2026-135803 (symfony/filesystem)** — `phpunit/phpunit` 13.4.3 → 13.4.8 (medium: local code execution by other users via the shared temporary directory used by PHPT/coverage) and `symfony/filesystem` 8.1.9 → 8.2.0 (path escape)
 - `composer audit` reports 0 advisories after the patches

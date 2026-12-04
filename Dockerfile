@@ -1,5 +1,5 @@
 # Development stage
-FROM dunglas/frankenphp:1.14.0-php8.5.13-alpine AS development
+FROM dunglas/frankenphp:1.14.1-php8.6.0-alpine AS development
 
 ENV TZ="America/Sao_Paulo"
 
@@ -8,11 +8,25 @@ WORKDIR /app
 # Install composer
 COPY --from=composer:2.11.3 /usr/bin/composer /usr/local/bin/composer
 
-# Install xdebug for coverage and infection
+# Install mbstring (not bundled in the PHP 8.6 image; required by PHPUnit)
+RUN install-php-extensions mbstring
+
+# Build turbocov (coverage engine; impersonates PCOV for PHPUnit and Infection)
+# Pinned to 0.1.3 (commit 3ebc1ec0ac19ece166f7f112a1df0adc39a89099), verified by SHA256.
 RUN apk add --no-cache $PHPIZE_DEPS linux-headers \
-    && pecl install xdebug \
-    && docker-php-ext-enable xdebug \
-    && apk del $PHPIZE_DEPS
+    && wget -qO /tmp/turbocov.tar.gz \
+        https://github.com/shipmonk-rnd/turbocov/archive/refs/tags/0.1.3.tar.gz \
+    && echo "c7a7e73e1c968ac638331742b1bb01fb5f567b1b7f276d9b1021b5e167855dab  /tmp/turbocov.tar.gz" | sha256sum -c - \
+    && tar xzf /tmp/turbocov.tar.gz -C /tmp \
+    && cd /tmp/turbocov-0.1.3 \
+    && phpize \
+    && ./configure --enable-turbocov --enable-turbocov-impersonate-pcov \
+    && make -j"$(nproc)" \
+    && make install \
+    && echo "extension=turbocov.so" > /usr/local/etc/php/conf.d/zz-turbocov.ini \
+    && echo "pcov.directory=/app/src" >> /usr/local/etc/php/conf.d/zz-turbocov.ini \
+    && apk del $PHPIZE_DEPS \
+    && rm -rf /tmp/turbocov*
 
 # Install git-cliff for changelog generation
 RUN apk add --no-cache wget \
@@ -42,7 +56,7 @@ EXPOSE 8080 443 443/udp
 CMD ["frankenphp", "run", "--config", "/app/Caddyfile.dev"]
 
 # Production builder stage
-FROM dunglas/frankenphp:1.14.0-php8.5.13-alpine AS builder
+FROM dunglas/frankenphp:1.14.1-php8.6.0-alpine AS builder
 
 WORKDIR /build
 
@@ -61,7 +75,7 @@ COPY . /build
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload --no-scripts --no-dev --optimize
 
 # Production stage
-FROM dunglas/frankenphp:1.14.0-php8.5.13-alpine AS production
+FROM dunglas/frankenphp:1.14.1-php8.6.0-alpine AS production
 
 ENV TZ="America/Sao_Paulo"
 

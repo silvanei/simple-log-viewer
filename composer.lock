@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fd3a72b73cdac62da5c173e1d5936f14",
+    "content-hash": "8cc4261bf045e1e1019e10e91c0b3c9e",
     "packages": [
         {
             "name": "laravel/serializable-closure",
@@ -5570,7 +5570,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.5.13",
+        "php": ">=8.6.0",
         "ext-pdo": "*"
     },
     "platform-dev": {},

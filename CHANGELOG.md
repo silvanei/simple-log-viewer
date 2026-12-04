@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-04
+
 ### Security
 - **Bump FrankenPHP to 1.14.1** — security release fixing 3 vulnerabilities, two rated high (a use-after-free in `getenv()` when the OPcache JIT is enabled, and a NUL byte issue)
 

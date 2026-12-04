@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Bump FrankenPHP to 1.14.1** — security release fixing 3 vulnerabilities, two rated high (a use-after-free in `getenv()` when the OPcache JIT is enabled, and a NUL byte issue)
+
+### Changed
+- **Bump the Docker base image to `dunglas/frankenphp:1.14.1-php8.6.0-alpine` in all 3 stages** (development, builder, production)
+  - PHP 8.5.13 → 8.6.0, FrankenPHP 1.14.0 → 1.14.1, Caddy 2.11.9
+  - Composer stays at 2.11.3, the latest stable release
+  - `composer.json` and `README.md` now require PHP 8.6.0+
+  - `composer.lock` regenerated via `composer update --lock` (platform and content-hash only; also fixes the stale hash left by the v1.4.5 release)
+- **Replace xdebug with turbocov in the development image** — the PHP 8.6 base no longer ships PEAR/`pecl`, and xdebug/pcov do not support PHP 8.6 yet
+  - `mbstring` installed via `install-php-extensions` (required by PHPUnit; production does not need it)
+  - `turbocov` 0.1.3 compiled with `--enable-turbocov-impersonate-pcov`, pinned by tag and SHA256; `pcov.directory=/app/src`
+  - the extension is dev-only: the production image has no composer, coverage driver or build tools
+
+### Test
+- `CI=true make check`: 291 tests / 1018 assertions on PHP 8.6.0; PHPStan at max level with 0 errors; PHPCS PSR-12 clean; no PHP 8.6 deprecation notices
+- `CI=true make test-coverage`: HTML report generated with turbocov
+- `CI=true make infection`: 206 mutations, 195 killed, 10 undetected; 100% mutation code coverage, MSI 95% (identical to the baseline; ~15s vs ~19s)
+- `composer audit`: 0 advisories; `composer check-platform-reqs` fully satisfied
+- Production smoke test: HTTP 200, `X-Powered-By: PHP/8.6.0`, `sse-connect="/.well-known/mercure?match=logs"`, running as `www-data`
+- SSE validated in a real browser: `POST /api/logs` returns 201 and the new line is rendered without reload (~110 ms); no console errors besides the pre-existing `hx-include=".fields"` warning
+
 ## [1.4.5] - 2026-12-02
 
 ### Security

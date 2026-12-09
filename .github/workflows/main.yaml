@@ -11,7 +11,7 @@ jobs:
   code-linter:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache Composer Downloads
         uses: actions/cache@v4
@@ -31,7 +31,7 @@ jobs:
   code-static-analyse:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache Composer Downloads
         uses: actions/cache@v4
@@ -51,7 +51,7 @@ jobs:
   unit-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache Composer Downloads
         uses: actions/cache@v4

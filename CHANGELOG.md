@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-09
+
+### Security
+- **Add `SECURITY.md`** — supported versions (only the latest release line), the private reporting channel, response targets (7 days to acknowledge, 14 days for an initial assessment), scope and out-of-scope
+- **Enable private vulnerability reporting (GHSA)** — `CONTRIBUTING.md` previously pointed contributors to an informal e-mail channel; issues can now be reported privately through the Security tab
+- **Enable Dependabot alerts and security updates** — the two CVEs patched manually in v1.4.5 are now opened automatically
+- **Add `.github/dependabot.yml`** — weekly updates for `composer`, `github-actions` and `docker`, minor+patch grouped per ecosystem, commit prefixes compatible with git-cliff (`chore(deps)`, `ci(deps)`)
+
+### Changed
+- **CI checks are now required to merge** — `main` requires `code-linter`, `code-static-analyse`, `unit-test` and `pr-title` with `strict=true`; previously the required list was empty and pull requests could merge red
+- **Squash-only merges** — `allow_merge_commit` and `allow_rebase_merge` disabled; `squash_merge_commit_title` set to `PR_TITLE`, so the pull request title becomes the commit message and Conventional Commits reach `CHANGELOG.md` intact
+- **Conventional Commits enforced on pull request titles** — new `pr-title` workflow validates `feat|fix|docs|test|refactor|style|chore|perf|ci`
+- **`latest` is published only from release tags** — the release workflow used `type=raw,value=latest,enable={{is_default_branch}}`, which made every push to `main` republish `latest`; it now uses `flavor: latest=auto`, so `latest` moves only on a semver tag and `main` publishes just `edge`
+- **Branch hygiene** — `delete_branch_on_merge` and `allow_update_branch` enabled
+
+### Maintenance
+- `actions/checkout` 4 → 7 (both workflows)
+- `docker/metadata-action` 5 → 6
+- `docker/login-action` 3 → 4
+- `docker/setup-buildx-action` 3 → 4
+- `docker/build-push-action` 6 → 7
+- `nikic/fast-route` 1.3.1 → 1.4.0, `phpstan/phpstan` 2.4.0, `phpunit/phpunit` 13.5.1
+
+### Test
+- `CI=true make test`: 291 tests / 1018 assertions on PHP 8.6.0
+- All four required checks green on each of the six dependency pull requests
+- Six release runs on `main` completed successfully after the action major bumps
+- Docker Hub: `edge` advanced on every `main` push while `latest` stayed on the `1.5.0` digest, confirming the `latest` fix
+
 ## [1.5.0] - 2026-12-04
 
 ### Security

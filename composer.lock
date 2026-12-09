@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9d47d9dc00b761d2e9bfd817ddc040fa",
+    "content-hash": "9fef8f2ab627c8d649b8e276540e8739",
     "packages": [
         {
             "name": "laravel/serializable-closure",
@@ -2459,7 +2459,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T09:27:29+00:00"
+            "time": "2026-12-04T09:27:29+00:00",
+            "published-time": "2026-12-04T09:28:08+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -5639,5 +5640,5 @@
         "ext-pdo": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

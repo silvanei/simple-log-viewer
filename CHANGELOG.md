@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-10
+
+Patch release. Nothing changes in the application code: what changes is how the image is built, verified and published — and what is allowed to run inside the pipeline.
+
+### Security
+- **Every third-party action is pinned to a full commit SHA** — 15 references across `check`, the release workflow, `pr-title` and the `dev-image` composite action, each keeping a `# vN` comment so Dependabot can still bump them. `docker/login-action` carries `DOCKERHUB_TOKEN`, so a repointed tag there was the weakest link in the chain
+- **`sha_pinning_required` enabled** — the repository now refuses to run any workflow that references an action by tag
+- **`allowed_actions` restricted to an allowlist** — GitHub-owned actions plus `docker/{setup-buildx,setup-qemu,metadata,login,build-push}-action` and `amannn/action-semantic-pull-request`
+- **Release tags are immutable** — the `v*` ruleset blocks both update and deletion, with no bypass actor, so a published tag can never be moved to point at different code
+
+### Added
+- **`linux/arm64` images** — the tool now runs natively on Apple Silicon and ARM servers; the release builds `linux/amd64,linux/arm64` through QEMU. Note that `latest`, `1`, `1.6` and `1.6.1` become multi-arch only with this release: everything published before v1.6.1 is `amd64`-only
+- **SBOM and SLSA provenance attestations** — every image carries a signed-in-transit SPDX SBOM (242 packages) and a `slsa.dev/provenance/v1` statement, one attestation manifest per platform, readable straight from the registry index
+
+### Changed
+- **Release is gated by the same checks as a pull request** — `check` became a reusable workflow (`workflow_call`) and `build-and-push` declares `needs: check`. Until now a push to `main` published `edge` without running a single test; a broken merge would have shipped
+- **Development image is cached between runs** — a `dev-image` composite action builds it through BuildKit with a `type=gha` layer cache. Measured effect: `Build development image` 55s → 14–20s, and a whole check job 67s → 25–34s
+- **Push to `main` runs the checks too** — the `check` workflow now triggers on `main` as well as on pull requests, which is what makes the release gate real
+
+### Fixed
+- **Release notes extraction** — the `## [version]` heading was being duplicated inside the GitHub Release body, and the version was interpolated into the shell with `${{ github.ref_name }}`. Extraction is now `awk` by exact prefix with the version coming from `env:`, plus `--verify-tag` and an explicit guard so an empty section fails the release instead of publishing empty notes
+- **`composer.lock` content hash** — bumping `version` in `composer.json` invalidates the lock hash; `composer update --lock` keeps `composer validate` clean
+
+### Maintenance
+- `composer validate` and `composer audit --locked` run on every pull request; `make validate` added and `make audit` now audits the lock file
+- `timeout-minutes` on every job (15 for checks, 30 for the release) and a `concurrency` group that cancels superseded pull request runs without ever cancelling a release
+- `docker/setup-qemu-action@v4` added to the release pipeline
+
+### Test
+- `CI=true make test`: 291 tests / 1018 assertions on PHP 8.6.0
+- Release gated end to end: `check` jobs (64–76s) complete before `build-and-push` starts, on the first `main` push after the change
+- Multi-arch verified against the registry index: `edge` exposes `amd64` + `arm64` plus two attestation manifests carrying the SPDX SBOM and the SLSA provenance
+- Pipeline re-run under the new `sha_pinning_required` + allowlist rules to prove the pinned actions still resolve — all four jobs green
+
 ## [1.6.0] - 2026-12-09
 
 ### Security

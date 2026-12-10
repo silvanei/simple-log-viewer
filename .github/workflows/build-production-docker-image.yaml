@@ -5,9 +5,21 @@ on:
     branches: [ main ]
     tags: [ 'v*' ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  check:
+    uses: ./.github/workflows/main.yaml
+
   build-and-push:
+    needs: check
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
 
@@ -50,16 +62,26 @@ jobs:
 
       - name: Create GitHub Release
         if: github.ref_type == 'tag'
+        env:
+          VERSION: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${{ github.ref_name }}"
-          STRIPPED="${VERSION#v}"
+          set -euo pipefail
 
-          START=$(grep -n "^## \\[${STRIPPED}\\]" CHANGELOG.md | head -1 | cut -d: -f1)
-          END=$(tail -n +$((START+1)) CHANGELOG.md | grep -n "^## \\[" | head -1 | cut -d: -f1)
-          NOTES=$(tail -n +$START CHANGELOG.md | head -n $END)
+          awk -v version="${VERSION#v}" '
+            /^## \[/ {
+              if (found) exit
+              if (index($0, "## [" version "]") == 1) { found = 1; next }
+            }
+            found
+          ' CHANGELOG.md > RELEASE_NOTES.md
+
+          if [ ! -s RELEASE_NOTES.md ]; then
+            echo "::error::No CHANGELOG section found for ${VERSION}"
+            exit 1
+          fi
 
           gh release create "$VERSION" \
+            --verify-tag \
             --title "$VERSION" \
-            --notes "$NOTES"
-        env:
-          GH_TOKEN: ${{ github.token }}
+            --notes-file RELEASE_NOTES.md

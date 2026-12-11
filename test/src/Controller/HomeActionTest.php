@@ -100,4 +100,47 @@ class HomeActionTest extends TestCase
             );
         }
     }
+    /**
+     * The search input asks HTMX to include the selected-field inputs through
+     * `hx-include`. A selector that matches no element makes HTMX log
+     * "The selector ... returned no matches!" on every request, and the
+     * `.fields` inputs only exist after a column is picked — so a first-time
+     * visitor always triggered it. The target must be an element that is
+     * always rendered.
+     */
+    public function testInvoke_searchInputIncludesAnElementThatAlwaysExists(): void
+    {
+        $request = $this->createStub(ServerRequestInterface::class);
+        $homeAction = new HomeAction();
+        $response = $homeAction->__invoke($request);
+
+        $dom = new \DOMDocument();
+        $dom->loadHTML((string) $response->getBody());
+        $xpath = new \DOMXPath($dom);
+
+        $searchInput = $xpath->query('//*[@id="search-input"]')->item(0);
+
+        $this->assertInstanceOf(\DOMElement::class, $searchInput, 'Expected the search input to be rendered');
+
+        $include = $searchInput->getAttribute('hx-include');
+
+        $this->assertNotSame('', $include, 'The search input must declare hx-include');
+
+        $selector = str_starts_with($include, 'closest ') ? substr($include, strlen('closest ')) : $include;
+
+        $this->assertStringStartsWith('.', $selector, 'This test only supports class selectors');
+        $className = substr($selector, 1);
+
+        $matches = $xpath->query(sprintf(
+            '//*[contains(concat(" ", normalize-space(@class), " "), " %s ")]',
+            $className
+        ));
+
+        $this->assertNotFalse($matches);
+        $this->assertGreaterThan(
+            0,
+            $matches->length,
+            sprintf('hx-include selector "%s" matches no element in the rendered page', $selector)
+        );
+    }
 }

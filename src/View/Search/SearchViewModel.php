@@ -13,6 +13,13 @@ final readonly class SearchViewModel
 {
     use TemplateEngine;
 
+    public function hasSearchTerm(): bool
+    {
+        $searchTerm = $this->params['searchTerm'] ?? null;
+
+        return is_string($searchTerm) && $searchTerm !== '';
+    }
+
     public function highlightClass(mixed $value): string
     {
         if (is_string($value)) {

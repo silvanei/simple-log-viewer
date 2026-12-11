@@ -6,7 +6,7 @@
 <?php endif; ?>
 <?php if ($this->totalResults !== null && $this->totalResults === 0) : ?>
     <div class="sr-only" aria-live="assertive" aria-atomic="true">
-        No log entries found matching your search
+        <?= $this->hasSearchTerm() ? 'No log entries found matching your search' : 'No log entries found' ?>
     </div>
 <?php endif; ?>
     <div class="row fixed-header" role="row">

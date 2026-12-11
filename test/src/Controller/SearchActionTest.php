@@ -205,4 +205,37 @@ class SearchActionTest extends TestCase
 
         $action->__invoke($request);
     }
+    public function test_invoke_without_matching_entries_reports_a_generic_empty_state(): void
+    {
+        $request = $this->createStub(ServerRequestInterface::class);
+        $request->method('getQueryParams')->willReturn(['search' => '']);
+
+        $logService = $this->createStub(LogService::class);
+        $logService->method('search')->willReturn([]);
+
+        $action = new SearchAction($logService);
+        $response = $action->__invoke($request);
+
+        $body = (string) $response->getBody();
+
+        $this->assertStringContainsString('Showing 0 log entries', $body);
+        $this->assertStringContainsString('No log entries found', $body);
+        $this->assertStringNotContainsString('No log entries found matching your search', $body);
+    }
+
+    public function test_invoke_with_search_term_and_no_matches_mentions_the_search(): void
+    {
+        $request = $this->createStub(ServerRequestInterface::class);
+        $request->method('getQueryParams')->willReturn(['search' => 'nothing-here']);
+
+        $logService = $this->createStub(LogService::class);
+        $logService->method('search')->willReturn([]);
+
+        $action = new SearchAction($logService);
+        $response = $action->__invoke($request);
+
+        $body = (string) $response->getBody();
+
+        $this->assertStringContainsString('No log entries found matching your search', $body);
+    }
 }

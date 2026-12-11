@@ -28,7 +28,12 @@ readonly class SearchAction implements ActionHandler
         /** @var LogEntryView[] $rows */
         $rows = $this->logService->search($filter);
         $totalResults = count($rows);
-        $view = new SearchViewModel('search/log-entry', ['entries' => $rows, 'fields' => $fields, 'totalResults' => $totalResults]);
+        $view = new SearchViewModel('search/log-entry', [
+            'entries' => $rows,
+            'fields' => $fields,
+            'totalResults' => $totalResults,
+            'searchTerm' => $filter,
+        ]);
 
         return Response::html($view->render());
     }

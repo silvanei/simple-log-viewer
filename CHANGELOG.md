@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-11
+
+Patch release with two fixes found by an end-to-end run against the running application, both in the search experience.
+
+### Fixed
+- **HTMX warned about a selector that matched nothing** — the search input declared `hx-include=".fields"`, but those hidden inputs are only created after the user picks an extra column (`createSelectedFieldsInput()`). A first-time visitor has none, so every page load and every search logged `The selector ".fields" on hx-include returned no matches!`. Measured in the browser: 13 occurrences in a short session, 33 in a tab that went through several searches. The target is now `closest .search-container`, which always exists and still picks the hidden inputs up once they are created
+- **The empty state claimed a search that never happened** — with an empty table and no search term, the screen announced "No log entries found matching your search", disagreeing with the live region in `scripts.js`, which says "No log entries found". The search term is now passed to the view and the wording follows it
+
+### Test
+- `HomeActionTest` resolves the `hx-include` selector against the rendered page and fails if it matches no element, instead of asserting the attribute string
+- `SearchActionTest` covers both empty-state wordings, with and without a search term
+- `CI=true make check`: 294 tests / 1027 assertions, PHPStan and PHPCS clean
+- Browser re-verification after the fix: fresh tab with cleared storage → 0 console errors; search, column selection (`?search=payment&fields[]=context.order_id`) and both empty states behave as expected
+
 ## [1.6.1] - 2026-12-10
 
 Patch release. Nothing changes in the application code: what changes is how the image is built, verified and published — and what is allowed to run inside the pipeline.

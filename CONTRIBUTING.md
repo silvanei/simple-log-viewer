@@ -1,105 +1,104 @@
-# Diretrizes de Contribuição para o Simple Log Viewer
+# Contributing to Simple Log Viewer
 
-Primeiramente, obrigado pelo seu interesse em contribuir com o Simple Log Viewer! Toda ajuda é bem-vinda.
+Thanks for taking the time to contribute. Bug reports, fixes, features and documentation improvements are all welcome.
 
-## Como Contribuir
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). By taking part, you are expected to uphold it.
 
-Existem várias maneiras de contribuir:
+## Ways to contribute
 
-*   **Reportando Bugs:** Se você encontrar um bug, por favor, abra uma [Issue](https://github.com/silvanei/simple-log-viewer/issues) detalhando o problema, os passos para reproduzi-lo e o comportamento esperado versus o observado.
-*   **Sugerindo Melhorias:** Tem alguma ideia para uma nova funcionalidade ou melhoria? Abra uma [Issue](https://github.com/silvanei/simple-log-viewer/issues) descrevendo sua sugestão.
-*   **Enviando Pull Requests:** Se você deseja corrigir um bug ou implementar uma nova funcionalidade, siga os passos abaixo.
+| I want to… | Do this |
+|---|---|
+| Report a bug | [Open a bug report](https://github.com/silvanei/simple-log-viewer/issues/new?template=bug_report.yml). The form asks for the image tag, environment and a reproduction — those are what make a report actionable |
+| Suggest a feature | [Open a feature request](https://github.com/silvanei/simple-log-viewer/issues/new?template=feature_request.yml) |
+| Ask how to configure or run it | Start a [discussion](https://github.com/silvanei/simple-log-viewer/discussions) |
+| Report a vulnerability | **Privately**, following [SECURITY.md](SECURITY.md). Never in a public issue |
 
-## Processo de Desenvolvimento
+For anything bigger than a small fix, open an issue or a discussion first. It is cheaper to agree on the approach before the code exists, and this is a small project maintained in spare time — a response can take a few days.
 
-1.  **Fork o Repositório:** Crie um fork do projeto para a sua conta no GitHub.
-2.  **Clone o Fork:** Clone o seu fork localmente: `git clone https://github.com/SEU-USUARIO/simple-log-viewer.git`
-3.  **Crie uma Branch:** Crie uma branch descritiva para sua alteração: `git checkout -b minha-nova-feature` ou `git checkout -b fix/corrige-bug-x`.
-4.  **Desenvolva:** Faça as alterações necessárias no código.
-5.  **Teste:** Certifique-se de que todos os testes existentes passam (`make test`). Se estiver adicionando uma nova funcionalidade ou corrigindo um bug, adicione novos testes que cubram suas alterações.
-6.  **Verifique a Qualidade do Código:** Rode as ferramentas de qualidade: `make phpcs` e `make phpstan`. Corrija quaisquer problemas apontados.
-7.  **Commit:** Faça commits seguindo [Conventional Commits](https://www.conventionalcommits.org/):
-    ```
-    <tipo>: <descrição>
-    ```
-    Tipos: `feat`, `fix`, `docs`, `test`, `refactor`, `style`, `chore`, `perf`, `ci`.
-    Exemplos:
-    ```bash
-    git commit -m "feat: add column reordering"
-    git commit -m "fix: correct datetime validation"
-    git commit -m "test: add boundary tests for search limit"
-    git commit -m "docs: update API documentation"
-    ```
-8.  **Push:** Envie suas alterações para o seu fork: `git push origin minha-nova-feature`.
-9.  **Abra um Pull Request (PR):** Vá até o repositório original (`silvanei/simple-log-viewer`) e abra um Pull Request da sua branch para a branch `main` do repositório original. Descreva suas alterações no PR.
+## Development setup
 
-> 📖 Consulte o guia completo em [RELEASE.md](RELEASE.md) para instruções detalhadas.
+You need Docker and `make`. Everything else runs inside the container.
 
-## 🏷️ Fluxo de Release
+```bash
+make image     # build the development image
+make install   # composer install
+make serve     # http://localhost:5000
+make down      # stop the stack
+make sh        # shell inside the PHP container
+```
 
-### Como criar um release
+The development stack bind-mounts the repository, so an edit is picked up on the next request. The dev port is **5000**; the published image listens on **8080**.
 
-1. **Prepare a branch de release:**
-   ```bash
-   git checkout main && git pull
-   git checkout -b release/v1.4.0
-   ```
+When running commands from scripts or CI, prefix them with `CI=true` so the Makefile skips the interactive TTY flags:
 
-2. **Gere o changelog automaticamente:**
-   ```bash
-   # Via Makefile
-   make changelog VERSION=1.4.0
-   
-   # Ou diretamente com git-cliff
-   git cliff --tag v1.4.0 --unreleased
-   ```
+```bash
+CI=true make test
+```
 
-3. **Atualize o `CHANGELOG.md`:**
-   - Integre o changelog gerado
-   - Enriqueça com detalhes técnicos e exemplos (se necessário)
-   - Mantenha o cabeçalho `[Unreleased]` para mudanças futuras
+## Making a change
 
-4. **Atualize a versão no `composer.json`:**
-   ```bash
-   # Altere "version": "1.3.0" para "version": "1.4.0"
-   ```
+1. Branch from an up-to-date `main`, with a descriptive name: `fix/empty-state-wording`, `feat/column-reordering`.
+2. Keep it focused. One logical change per pull request — a refactor mixed with a feature is hard to review and hard to revert.
+3. Add a test. If it fixes a bug, the test should fail without the fix.
+4. Run the checks locally before opening the PR.
 
-5. **Commite e crie PR:**
-   ```bash
-   git add CHANGELOG.md composer.json
-   git commit -m "chore: release v1.4.0"
-   git push origin release/v1.4.0
-   ```
-   Abra um PR de `release/v1.4.0` para `main`.
+| Command | What it does |
+|---|---|
+| `make test` | PHPUnit |
+| `make phpstan` | static analysis at max level |
+| `make phpcs` | coding standard (PSR-12 plus the extra rules in `phpcs.xml`) |
+| `make phpcbf` | auto-fix what PHPCS can fix |
+| `make check` | tests + PHPStan + PHPCS, the same three the CI runs |
+| `make infection` | mutation testing — slower, worth it for changes to tested logic |
 
-6. **Após o merge, crie a tag:**
-   ```bash
-   git checkout main && git pull
-   git tag v1.4.0
-   git push origin v1.4.0
-   ```
+The coding standard is defined in [`phpcs.xml`](phpcs.xml), not in this document: PSR-12 as the base, with a few project-specific additions. `make phpcs` is the source of truth.
 
-7. **CI constrói automaticamente** as imagens Docker:
-   - `silvanei/simple-log-viewer:1.4.0`
-   - `silvanei/simple-log-viewer:1.4`
-   - `silvanei/simple-log-viewer:1`
-   - `silvanei/simple-log-viewer:latest`
+## Commits and pull requests
 
-### Changelog (git-cliff)
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/):
 
-O projeto usa [git-cliff](https://git-cliff.org/) para gerar changelogs a partir do histórico de commits.
+```
+<type>: <short description>
 
-- **Configuração**: `cliff.toml` (raiz do projeto)
-- **Commits seguindo Conventional Commits** são agrupados por tipo (Added, Fixed, etc.)
-- **Commits antigos** (sem padrão definido) são agrupados em "Changed"
-- **Sempre revise** o changelog gerado e adicione detalhes técnicos quando necessário
+[optional body]
+```
 
-## Padrões de Código
+| Type | Use for |
+|---|---|
+| `feat` | a new capability |
+| `fix` | a bug fix |
+| `docs` | documentation only |
+| `test` | tests only |
+| `refactor` | no behavior change |
+| `style` | formatting |
+| `perf` | performance |
+| `ci` | workflows and pipeline |
+| `chore` | dependencies, tooling, releases |
 
-O projeto utiliza o PHP CodeSniffer (PHPCS) com um padrão a ser definido (geralmente PSR-12). Certifique-se de que seu código segue os padrões executando `make phpcs`.
+Add a scope when it helps: `feat(api): add log filtering`. A breaking change gets a `!`: `feat!: drop the legacy endpoint`.
 
-## Reportando Vulnerabilidades de Segurança
+**The pull request title matters.** This repository uses squash merges, so the PR title becomes the commit message on `main`, and it is validated by the `pr-title` workflow against exactly the types listed above. A PR with a title like "Fix stuff" will be red.
 
-Se você descobrir uma vulnerabilidade de segurança, por favor, **não** abra uma Issue pública. Envie um e-mail diretamente para o mantenedor (o e-mail pode ser encontrado no `composer.json` ou perfil do GitHub) com os detalhes.
+Four checks are required to merge, and they all run automatically:
 
-Obrigado por contribuir!
+```
+code-linter          make phpcs
+code-static-analyse  make phpstan
+unit-test            make test
+pr-title             the title, against the table above
+```
+
+The checks run against your branch merged into `main`, so if `main` moved while you were working, update your branch. Merge commits are not used; the merge button squashes.
+
+## What a good PR looks like
+
+- Explains the problem before the solution — the template has a "Why" section for that.
+- Has a test that would fail without the change, when the change is testable.
+- Does not touch unrelated files, and does not reformat code it did not need to change.
+- Updates the documentation when behavior or setup changes: `README.md`, `docs/API.md`.
+
+There is no need to edit `CHANGELOG.md`. Release notes are generated from the merged PR titles when a release is prepared.
+
+## Releases
+
+Releases are prepared by the maintainer; the process is documented in [RELEASE.md](RELEASE.md). Contributors do not need to create branches called `release/*` or touch the version in `composer.json`.

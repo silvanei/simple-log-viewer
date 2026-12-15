@@ -250,7 +250,7 @@ Adicione `!` após tipo/escopo: `feat!: remove deprecated endpoint`
 3. **Prepare o release** criando uma branch `release/vX.Y.Z`:
    - Invoque o subagente `changelog-generator` ou execute `git cliff --tag vX.Y.Z --unreleased`
    - Atualize `CHANGELOG.md` com as mudanças geradas + detalhes manuais
-   - Atualize `"version"` no `composer.json`
+   - **Não** mexa em `version`: o campo não existe mais no `composer.json`; a versão canônica é a tag
    - Crie PR da branch de release para `main`
 4. **Após o merge**, crie a tag:
    ```bash

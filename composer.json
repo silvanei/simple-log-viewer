@@ -1,7 +1,19 @@
 {
   "name": "s3/simple-log-viewer",
-  "version": "1.6.2",
   "description": "Simple log viewer for development environment",
+  "keywords": [
+    "log",
+    "logs",
+    "log-viewer",
+    "logging",
+    "realtime",
+    "sse",
+    "sqlite",
+    "docker",
+    "monitoring",
+    "frankenphp"
+  ],
+  "homepage": "https://hub.docker.com/r/silvanei/simple-log-viewer",
   "license": "MIT",
   "authors": [
     {
@@ -9,6 +21,11 @@
       "email": "ads.silvanei@gmail.com"
     }
   ],
+  "support": {
+    "issues": "https://github.com/silvanei/simple-log-viewer/issues",
+    "source": "https://github.com/silvanei/simple-log-viewer",
+    "docs": "https://github.com/silvanei/simple-log-viewer/blob/main/docs/API.md"
+  },
   "minimum-stability": "stable",
   "autoload": {
     "psr-4": {

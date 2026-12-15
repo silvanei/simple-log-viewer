@@ -91,17 +91,14 @@ O git-cliff gera uma **base** com os commits agrupados por tipo. Revise e enriqu
 - Destaque **Breaking Changes** se houver
 - Mantenha o cabeçalho `[Unreleased]` para mudanças futuras
 
-### 4. Atualize a versão no composer.json
+### 4. Não há versão no composer.json
 
-```bash
-# Altere manualmente ou use o subagente
-# "version": "1.3.0" → "version": "1.4.0"
-```
+O campo `"version"` foi removido de propósito: a versão canônica é a **tag git**, e manter uma cópia em arquivo só criava divergência — o `content-hash` do `composer.lock` invalidava a cada bump, exigindo `composer update --lock` em todo release.
 
 ### 5. Commite e crie PR
 
 ```bash
-git add CHANGELOG.md composer.json
+git add CHANGELOG.md
 git commit -m "chore: release v1.4.0"
 git push origin release/v1.4.0
 ```
@@ -113,7 +110,7 @@ Abra um Pull Request no GitHub de `release/v1.4.0` para `main`.
 ```bash
 git checkout main
 git pull
-git tag v1.4.0
+git tag -s v1.4.0 -m "Release v1.4.0"   # tag assinada; sem -m o git abre um editor
 git push origin v1.4.0
 ```
 
